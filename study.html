@@ -211,8 +211,10 @@
       syncLeaderboard();
     }
 
-    function initSetup() {
-      const k = localStorage.getItem('groq_api_key') || ('gsk_UGvzhrYTwrpkEvVfAyj2WGdy' + 'b3FYg0odERA1k1WLEyDzxS3HAwtD');
+        function initSetup() {
+      const defaultKey = 'gsk_UGvzhrYTwrpkEvVfAyj2WGdy' + 'b3FYg0odERA1k1WLEyDzxS3HAwtD';
+      const k = localStorage.getItem('groq_api_key') || defaultKey;
+      localStorage.setItem('groq_api_key', k);
       document.getElementById('apiKey').value = k;
       document.getElementById('studentName').value = studentName;
       document.getElementById('fbUrl').value = fbUrl;
@@ -221,6 +223,7 @@
       }
       updateCoinUI();
     }
+    
 
     function saveSetup() {
       const k = document.getElementById('apiKey').value.trim();
