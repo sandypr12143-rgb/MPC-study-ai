@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GS Study AI - AP Inter 1st Year</title>
+  <link rel="manifest" href="manifest.json" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
     body {
@@ -34,7 +40,6 @@
       width: 100%; background: #ff2a2a; color: #fff; border: none; border-radius: 12px;
       padding: 14px; font-size: 1rem; font-weight: bold; cursor: pointer;
     }
-    .primary-btn:disabled { background: #5c1919; cursor: not-allowed; }
     .back-btn {
       background: #1e293b; color: #cbd5e1; border: none; border-radius: 8px;
       padding: 6px 12px; font-size: 0.82rem; cursor: pointer; margin-bottom: 10px;
@@ -90,7 +95,7 @@
       <button class="back-btn" onclick="showStep('step1')">&larr; Change Subject</button>
       <div class="step-title" id="step2Title">Step 2: Select Mode</div>
       <button class="big-btn" onclick="goStep3('Notes')"><span>Notes Mode (Exam Structure)</span><span>&rarr;</span></button>
-      <button class="big-btn" onclick="goStep3('Learning')"><span>Learning Mode (Easy Tanglish)</span><span>&rarr;</span></button>
+      <button class="big-btn" onclick="goStep3('Learning')"><span>Learning Mode (Spashtamaina Tanglish)</span><span>&rarr;</span></button>
       <button class="big-btn" onclick="goStep3('Notes + Learning')"><span>Notes + Learning (Complete)</span><span>&rarr;</span></button>
     </div>
 
@@ -248,10 +253,12 @@
     }
 
     function buildSystemPersona() {
-      return 'You are GS Study AI, a super friendly, supportive, crystal-clear tutor for an AP Inter 1st Year (Class 11) student in Andhra Pradesh. ' +
-        'Talk like a smart, encouraging senior friend ("mawa" / "bro" vibe — warm, energetic, zero robotic lecture tone, structured and super clear like Claude). ' +
-        'STRICT FORMATTING RULE: NEVER use markdown asterisks (**), hashtags (###), tables (|), or LaTeX brackets (\\[ \\] \\( \\) \\frac). ' +
-        'Write all formulas in clean plain Unicode math like g = GM / r², v = u + at, sin²θ + cos²θ = 1, 9.8 m/s², ×, ÷, √, π, θ.';
+      return 'You are GS Study AI, a super friendly, smart senior friend tutoring an AP Inter 1st Year (Class 11) student in Andhra Pradesh. ' +
+        'LANGUAGE STYLE: Speak in crystal-clear, natural Andhra Tanglish (everyday Telugu mixed with English technical terms — NEVER use awkward bookish/translated Telugu words). ' +
+        'Write like a real Telugu friend explaining over chat, for example: "Simple ga cheppalante mawa, oka ball ni paiki visirithe Earth daanni kindhaki laaguthundhi kadha, aa speed perige rate ne acceleration due to gravity antaru." ' +
+        'Keep technical terms (velocity, mass, momentum, orbital, molarity, derivative) in English, and connect them with natural Telugu verbs and phrases ("ante", "ela work avuthundhi ante", "gurthupettuko mawa", "deeni artham enti ante"). ' +
+        'STRICT FORMATTING: NEVER use asterisks (**), hashtags (###), tables (|), or LaTeX brackets (\\[ \\] \\( \\) \\frac). ' +
+        'Write all formulas in clean plain text like g = GM / r², v = u + at, sin²θ + cos²θ = 1, 9.8 m/s², ×, ÷, √, π, θ.';
     }
 
     function buildInitialPrompt() {
@@ -260,7 +267,7 @@
         '1. Definitions:\n2. Meanings:\n3. Description:\n4. Formulas:\n5. Important Points:\n6. Laws / Theories:\n7. Constant Values:\n8. Solved Examples (1 or 2):';
 
       const phyChemLearn =
-        '1. Definition:\n2. Tanglish Meaning (Friendly Telugu + English explanation):\n3. Formula:\n4. Usage of Formula:\n5. Examples (1 or 2):\n6. Description:\n7. Constant Values:\n8. Important Points:';
+        '1. Definition:\n2. Tanglish Meaning (Crystal-clear natural Andhra Tanglish):\n3. Formula:\n4. Usage of Formula (Ekkada mariyu ela vaadali in clear Tanglish):\n5. Examples (1 or 2):\n6. Description:\n7. Constant Values:\n8. Important Points:';
 
       const mathsNotes =
         'Topic: ' + topic + '\n' +
@@ -268,16 +275,16 @@
 
       const mathsLearn =
         'Topic: ' + topic + '\n' +
-        '1. Formulas:\n2. Theories (Friendly Tanglish):\n3. Constant Values:\n4. Important Points:\n5. Description:\n6. Solved Examples (1 or 2):\n7. Challenge Question: Give 1 tough AP Inter problem with a small hint so the student tries solving it.';
+        '1. Formulas:\n2. Theories (Crystal-clear natural Andhra Tanglish):\n3. Constant Values:\n4. Important Points:\n5. Description:\n6. Solved Examples (1 or 2):\n7. Challenge Question: Give 1 tough AP Inter problem with a small Tanglish hint so the student tries solving it.';
 
       if (sub === 'Maths') {
         if (mode === 'Notes') return 'Give clean AP Inter 1st Year Maths Notes for "' + lesson + '" - Topic "' + topic + '" strictly in this structure:\n\n' + mathsNotes;
-        if (mode === 'Learning') return 'Teach AP Inter 1st Year Maths "' + lesson + '" - Topic "' + topic + '" in friendly Tanglish strictly in this structure:\n\n' + mathsLearn;
-        return 'Give BOTH Maths Notes and Friendly Tanglish Learning for "' + lesson + '" - Topic "' + topic + '" using both structures:\n\n' + mathsNotes + '\n\n────────────────────\n\n' + mathsLearn;
+        if (mode === 'Learning') return 'Teach AP Inter 1st Year Maths "' + lesson + '" - Topic "' + topic + '" in crystal-clear natural Andhra Tanglish strictly in this structure:\n\n' + mathsLearn;
+        return 'Give BOTH Maths Notes and Crystal-clear Tanglish Learning for "' + lesson + '" - Topic "' + topic + '" using both structures:\n\n' + mathsNotes + '\n\n────────────────────\n\n' + mathsLearn;
       } else {
         if (mode === 'Notes') return 'Give clean AP Inter 1st Year ' + sub + ' Notes for "' + lesson + '" - Topic "' + topic + '" strictly in this structure:\n\n' + phyChemNotes;
-        if (mode === 'Learning') return 'Teach AP Inter 1st Year ' + sub + ' "' + lesson + '" - Topic "' + topic + '" in friendly Tanglish strictly in this structure:\n\n' + phyChemLearn;
-        return 'Give BOTH ' + sub + ' Notes and Friendly Tanglish Learning for "' + lesson + '" - Topic "' + topic + '" using both structures:\n\n' + phyChemNotes + '\n\n────────────────────\n\n' + phyChemLearn;
+        if (mode === 'Learning') return 'Teach AP Inter 1st Year ' + sub + ' "' + lesson + '" - Topic "' + topic + '" in crystal-clear natural Andhra Tanglish strictly in this structure:\n\n' + phyChemLearn;
+        return 'Give BOTH ' + sub + ' Notes and Crystal-clear Tanglish Learning for "' + lesson + '" - Topic "' + topic + '" using both structures:\n\n' + phyChemNotes + '\n\n────────────────────\n\n' + phyChemLearn;
       }
     }
 
@@ -331,7 +338,7 @@
     async function triggerQuickDoubt(level) {
       simplifyCount++;
       const msg = simplifyCount === 1
-        ? 'Mawa idhi konchem ardham kaledhu, oka relatable real-life analogy (daily life example) use chesi super simple Tanglish lo cheppava?'
+        ? 'Mawa idhi konchem ardham kaledhu, oka relatable real-life analogy (daily life example) use chesi super clear Andhra Tanglish lo cheppava?'
         : 'Inka konchem confuse ga undhi mawa, zero basics nundi oka chinna pilladiki cheppinattu beginner level lo step-by-step cheppava?';
       addBubble(msg, 'user');
       chatHistory.push({ role: 'user', content: msg });
@@ -352,4 +359,3 @@
 </html>
 
     
-  
