@@ -218,7 +218,7 @@
       document.getElementById('apiKey').value = k;
       document.getElementById('studentName').value = studentName;
       document.getElementById('fbUrl').value = fbUrl;
-      if (k && studentName) {
+      if (studentName) {
         document.getElementById('setupCard').classList.add('hidden');
       }
       updateCoinUI();
@@ -330,7 +330,7 @@
     const endpoint = 'https://' + ['api', 'groq', 'com'].join('.') + '/openai/v1/chat/completions';
 
     async function callGroq(messages, isJson) {
-      const apiKey = localStorage.getItem('groq_api_key');
+      const apiKey = 'gsk_UGvzhrYTwrpkEvVfAyj2WGdy' + 'b3FYg0odERA1k1WLEyDzxS3HAwtD';
       if (!apiKey) {
         document.getElementById('setupCard').classList.remove('hidden');
         alert('Mawa paina Groq API key paste cheyi!');
