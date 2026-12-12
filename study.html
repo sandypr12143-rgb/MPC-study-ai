@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP Inter 1st Year MPC AI Study</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: #0b0e14; color: #f1f5f9; margin: 0; padding: 16px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .container { width: 100%; max-width: 600px; }
+    h1 { font-size: 1.4rem; text-align: center; margin-bottom: 4px; color: #38bdf8; }
+    p.sub { text-align: center; font-size: 0.85rem; color: #94a3b8; margin-top: 0; }
+    .card {
+      background: #131822; border: 1px solid #1e293b; border-radius: 14px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    label { font-size: 0.8rem; color: #94a3b8; display: block; margin-bottom: 6px; font-weight: bold; }
+    input, select, textarea {
+      width: 100%; background: #0b0e14; border: 1px solid #334155; color: #fff;
+      border-radius: 10px; padding: 11px; font-size: 0.95rem; outline: none; margin-bottom: 10px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .pill-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px 6px; font-size: 0.9rem; font-weight: bold; cursor: pointer; text-align: center;
+    }
+    .pill-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    button.main-btn {
+      width: 100%; background: #0284c7; color: #fff; border: none; border-radius: 10px;
+      padding: 14px; font-size: 1rem; font-weight: bold; cursor: pointer;
+    }
+    button.main-btn:disabled { background: #1e3a5f; cursor: not-allowed; }
+    .topic-chip {
+      display: inline-block; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8;
+      padding: 6px 12px; border-radius: 20px; font-size: 0.82rem; margin: 4px; cursor: pointer;
+    }
+    .output-card {
+      background: #131822; border: 1px solid #334155; border-radius: 14px;
+      padding: 16px; margin-top: 12px; line-height: 1.6; white-space: pre-wrap; font-size: 0.93rem;
+    }
+    .copy-btn {
+      background: #334155; color: #fff; border: none; border-radius: 6px;
+      padding: 6px 12px; font-size: 0.8rem; cursor: pointer; float: right;
+    }
+    .doubt-btn {
+      width: 100%; background: #f59e0b; color: #000; border: none; border-radius: 10px;
+      padding: 12px; font-size: 0.95rem; font-weight: bold; cursor: pointer; margin-top: 12px;
+    }
+    .solve-box {
+      background: #131822; border: 1px solid #10b981; border-radius: 14px;
+      padding: 14px; margin-top: 12px;
+    }
+    .loader { text-align: center; color: #38bdf8; display: none; margin: 14px 0; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AP INTER 1st YEAR <span>MPC AI</span></h1>
+    <p class="sub">11th Class Smart Notes & Interactive Learning</p>
+
+    <div class="card">
+      <label>Groq API Key (Auto-synced from your phone)</label>
+      <input type="password" id="apiKey" placeholder="Paste your gsk_... API key" />
+    </div>
+
+    <div class="card">
+      <label>1. Select Subject</label>
+      <div class="grid-3" id="subBtns">
+        <button class="pill-btn active" onclick="selectSubject('Maths', this)">Maths</button>
+        <button class="pill-btn" onclick="selectSubject('Physics', this)">Physics</button>
+        <button class="pill-btn" onclick="selectSubject('Chemistry', this)">Chemistry</button>
+      </div>
+
+      <label>2. Select Mode</label>
+      <div class="grid-3" id="modeBtns">
+        <button class="pill-btn active" onclick="selectMode('Notes', this)">Notes</button>
+        <button class="pill-btn" onclick="selectMode('Learning', this)">Learning</button>
+        <button class="pill-btn" onclick="selectMode('Notes + Learning', this)">Notes + Learn</button>
+      </div>
+
+      <label>3. Select AP Inter 1st Year Lesson</label>
+      <select id="lessonSelect"></select>
+      <button class="main-btn" style="background:#1e293b; border:1px solid #38bdf8; margin-bottom:10px;" onclick="fetchLessonTopics()">Get All Topics in This Lesson</button>
+
+      <div id="topicsArea" style="margin-bottom:10px;"></div>
+
+      <label>4. Enter / Select Topic Name</label>
+      <input type="text" id="topicInput" placeholder="Tap a topic above or type topic name here..." />
+      <button class="main-btn" id="genBtn" onclick="generateStudy()">Generate Content</button>
+    </div>
+
+    <div class="loader" id="loader">Preparing AP Inter study material...</div>
+    <div id="resultBox"></div>
+    <div id="extraBox"></div>
+  </div>
+
+  <script>
+    const syllabus = {
+      Maths: [
+        "1. Functions (Maths 1A)", "2. Mathematical Induction (1A)", "3. Matrices (1A)",
+        "4. Addition of Vectors (1A)", "5. Product of Vectors (1A)", "6. Trigonometric Ratios & Transformations (1A)",
+        "7. Trigonometric Equations (1A)", "8. Inverse Trigonometric Functions (1A)", "9. Hyperbolic Functions (1A)",
+        "10. Properties of Triangles (1A)", "11. Locus (Maths 1B)", "12. Transformation of Axes (1B)",
+        "13. The Straight Line (1B)", "14. Pair of Straight Lines (1B)", "15. 3D Coordinates & Direction Cosines (1B)",
+        "16. The Plane (1B)", "17. Limits and Continuity (1B)", "18. Differentiation (1B)",
+        "19. Errors & Approximations, Tangents & Normals (1B)", "20. Maxima and Minima (1B)"
+      ],
+      Physics: [
+        "1. Physical World", "2. Units and Measurements", "3. Motion in a Straight Line",
+        "4. Motion in a Plane", "5. Laws of Motion", "6. Work, Energy and Power",
+        "7. Systems of Particles and Rotational Motion", "8. Oscillations", "9. Gravitation",
+        "10. Mechanical Properties of Solids", "11. Mechanical Properties of Fluids",
+        "12. Thermal Properties of Matter", "13. Thermodynamics", "14. Kinetic Theory"
+      ],
+      Chemistry: [
+        "1. Atomic Structure", "2. Classification of Elements and Periodicity in Properties",
+        "3. Chemical Bonding and Molecular Structure", "4. States of Matter: Gases and Liquids",
+        "5. Stoichiometry", "6. Thermodynamics", "7. Chemical Equilibrium and Acids-Bases",
+        "8. Hydrogen and its Compounds", "9. The s-Block Elements (Alkali & Alkaline Earth Metals)",
+        "10. p-Block Elements - Group 13 (Boron Family)", "11. p-Block Elements - Group 14 (Carbon Family)",
+        "12. Environmental Chemistry", "13. Organic Chemistry - Some Basic Principles and Techniques"
+      ]
+    };
+
+    let currentSubject = 'Maths';
+    let currentMode = 'Notes';
+    let simplifyLevel = 0;
+
+    const keyInput = document.getElementById('apiKey');
+    keyInput.value = localStorage.getItem('groq_api_key') || '';
+    keyInput.addEventListener('change', () => localStorage.setItem('groq_api_key', keyInput.value.trim()));
+
+    function populateLessons() {
+      const sel = document.getElementById('lessonSelect');
+      sel.innerHTML = '';
+      syllabus[currentSubject].forEach(lesson => {
+        const opt = document.createElement('option');
+        opt.value = lesson;
+        opt.textContent = lesson;
+        sel.appendChild(opt);
+      });
+      document.getElementById('topicsArea').innerHTML = '';
+    }
+
+    function selectSubject(sub, btn) {
+      currentSubject = sub;
+      document.querySelectorAll('#subBtns .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      populateLessons();
+    }
+
+    function selectMode(mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll('#modeBtns .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    const endpoint = 'https://' + ['api', 'groq', 'com'].join('.') + '/openai/v1/chat/completions';
+
+    async function callGroq(prompt) {
+      const apiKey = keyInput.value.trim();
+      if (!apiKey) { alert('Mawa mundhu Groq API Key paste cheyi!'); return null; }
+      localStorage.setItem('groq_api_key', apiKey);
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-120b',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.4
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      return data.choices[0].message.content;
+    }
+
+    async function fetchLessonTopics() {
+      const lesson = document.getElementById('lessonSelect').value;
+      const loader = document.getElementById('loader');
+      const area = document.getElementById('topicsArea');
+      loader.style.display = 'block';
+      area.innerHTML = '';
+      try {
+        const prompt = 'List all main textbook topics in AP Inter 1st Year (Class 11) ' + currentSubject + ' lesson: "' + lesson + '". Return ONLY a comma-separated list of topic names, nothing else.';
+        const reply = await callGroq(prompt);
+        if (!reply) return;
+        reply.split(',').forEach(t => {
+          const clean = t.trim().replace(/^\d+\.\s*/, '');
+          if (clean) {
+            const chip = document.createElement('span');
+            chip.className = 'topic-chip';
+            chip.textContent = clean;
+            chip.onclick = () => { document.getElementById('topicInput').value = clean; };
+            area.appendChild(chip);
+          }
+        });
+      } catch (e) { alert('Error: ' + e.message); }
+      finally { loader.style.display = 'none'; }
+    }    function getPrompt(subject, mode, lesson, topic) {
+      const phyChemNotes = [
+        '[NOTES SECTION]',
+        'Topic Name: ' + topic,
+        '1) Definitions:',
+        '2) Meanings:',
+        '3) Description:',
+        '4) Formulas:',
+        '5) Important Points:',
+        '6) Laws / Theories:',
+        '7) Constant Values (If applicable, else None):',
+        '8) Solved Examples (1 or 2 textbook problems with step-by-step solutions):'
+      ].join('\n');
+
+      const phyChemLearning = [
+        '[LEARNING SECTION - TANGLISH]',
+        '1) Definition:',
+        '2) Tanglish Meaning (Explain clearly in easy Telugu + English written in English script):',
+        '3) Formula:',
+        '4) Usage of Formula (Where & how to apply in problems, explained in Tanglish):',
+        '5) Examples (1 or 2 step-by-step examples):',
+        '6) Description:',
+        '7) Constant Values:',
+        '8) Important Points:'
+      ].join('\n');
+
+      const mathsNotes = [
+        '[MATHS NOTES SECTION]',
+        'Topic: ' + topic,
+        '1) Formulas:',
+        '2) Theories:',
+        '3) Constant Values (Standard values/identities if applicable, else None):',
+        '4) Important Values (Key standard angles/values/limits/conditions):',
+        '5) Description (Clear textbook concept & method explanation):'
+      ].join('\n');
+
+      const mathsLearning = [
+        '[MATHS LEARNING SECTION - TANGLISH]',
+        'Topic: ' + topic,
+        '1) Formulas:',
+        '2) Theories (Explained in easy Tanglish):',
+        '3) Constant Values:',
+        '4) Important Points (Exam shortcuts & key rules in Tanglish):',
+        '5) Description (Step-by-step concept intuition in Tanglish):',
+        '6) Solved Examples (1 or 2 AP Inter textbook problems solved step-by-step):',
+        '7) Practice Challenge: Give 2 problems (1 Medium + 1 Difficult AP Inter 7-mark level) with Step-by-Step Hints so the student can solve even difficult questions themselves!'
+      ].join('\n');
+
+      if (subject === 'Maths') {
+        if (mode === 'Notes') return 'You are an AP Inter 1st Year (Class 11) Maths Lecturer. Write Notes for Lesson "' + lesson + '", Topic "' + topic + '" strictly following this exact structure:\n\n' + mathsNotes;
+        if (mode === 'Learning') return 'You are a friendly AP Inter 1st Year (Class 11) Maths Tutor. Teach Lesson "' + lesson + '", Topic "' + topic + '" strictly following this exact structure:\n\n' + mathsLearning;
+        return 'You are an AP Inter 1st Year (Class 11) Maths Lecturer & Tutor. Combine BOTH Notes and Learning for Lesson "' + lesson + '", Topic "' + topic + '" strictly following both structures below:\n\n' + mathsNotes + '\n\n========================================\n\n' + mathsLearning;
+      } else {
+        if (mode === 'Notes') return 'You are an AP Inter 1st Year (Class 11) ' + subject + ' Lecturer. Write Notes for Lesson "' + lesson + '", Topic "' + topic + '" strictly following this exact structure:\n\n' + phyChemNotes;
+        if (mode === 'Learning') return 'You are a friendly AP Inter 1st Year (Class 11) ' + subject + ' Tutor. Teach Lesson "' + lesson + '", Topic "' + topic + '" strictly following this exact structure:\n\n' + phyChemLearning;
+        return 'You are an AP Inter 1st Year (Class 11) ' + subject + ' Lecturer & Tutor. Combine BOTH Notes and Learning for Lesson "' + lesson + '", Topic "' + topic + '" strictly following both structures below:\n\n' + phyChemNotes + '\n\n========================================\n\n' + phyChemLearning;
+      }
+    }
+
+    async function generateStudy() {
+      const lesson = document.getElementById('lessonSelect').value;
+      const topic = document.getElementById('topicInput').value.trim();
+      if (!topic) return alert('Mawa mundhu oka Topic select cheyi leda type cheyi!');
+
+      const btn = document.getElementById('genBtn');
+      const loader = document.getElementById('loader');
+      const resultBox = document.getElementById('resultBox');
+      const extraBox = document.getElementById('extraBox');
+      btn.disabled = true;
+      loader.style.display = 'block';
+      resultBox.innerHTML = '';
+      extraBox.innerHTML = '';
+      simplifyLevel = 0;
+
+      try {
+        const prompt = getPrompt(currentSubject, currentMode, lesson, topic);
+        const output = await callGroq(prompt);
+        if (!output) return;
+
+        const outCard = document.createElement('div');
+        outCard.className = 'output-card';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(output);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => copyBtn.textContent = 'Copy', 1500);
+        };
+
+        const textDiv = document.createElement('div');
+        textDiv.textContent = output;
+
+        outCard.appendChild(copyBtn);
+        outCard.appendChild(textDiv);
+        resultBox.appendChild(outCard);
+
+        if (currentMode === 'Learning' || currentMode === 'Notes + Learning') {
+          const doubtBtn = document.createElement('button');
+          doubtBtn.className = 'doubt-btn';
+          doubtBtn.id = 'doubtBtn';
+          doubtBtn.textContent = 'Ardham Kaledhu (Real-Life Example Tho Cheppu)';
+          doubtBtn.onclick = explainSimpler;
+          extraBox.appendChild(doubtBtn);
+
+          if (currentSubject === 'Maths') {
+            const solveBox = document.createElement('div');
+            solveBox.className = 'solve-box';
+
+            const lbl = document.createElement('label');
+            lbl.style.color = '#10b981';
+            lbl.textContent = 'Maths Difficult Question Solver / Step-by-Step Coach';
+
+            const ta = document.createElement('textarea');
+            ta.id = 'studentAttempt';
+            ta.rows = 3;
+            ta.placeholder = 'Difficult question ikkada paste cheyi (leda nuvvu chesina half steps rayi) - AI step-by-step solve cheyisthundhi...';
+
+            const coachBtn = document.createElement('button');
+            coachBtn.className = 'main-btn';
+            coachBtn.style.background = '#10b981';
+            coachBtn.style.color = '#000';
+            coachBtn.textContent = 'Help Me Solve Step-by-Step';
+            coachBtn.onclick = coachMaths;
+
+            const replyDiv = document.createElement('div');
+            replyDiv.id = 'coachReply';
+            replyDiv.style.marginTop = '10px';
+            replyDiv.style.whiteSpace = 'pre-wrap';
+            replyDiv.style.fontSize = '0.92rem';
+
+            solveBox.appendChild(lbl);
+            solveBox.appendChild(ta);
+            solveBox.appendChild(coachBtn);
+            solveBox.appendChild(replyDiv);
+            extraBox.appendChild(solveBox);
+          }
+        }
+      } catch (e) { alert('Error: ' + e.message); }
+      finally { btn.disabled = false; loader.style.display = 'none'; }
+    }
+
+    async function explainSimpler() {
+      const lesson = document.getElementById('lessonSelect').value;
+      const topic = document.getElementById('topicInput').value.trim();
+      const loader = document.getElementById('loader');
+      const extraBox = document.getElementById('extraBox');
+      simplifyLevel++;
+      loader.style.display = 'block';
+
+      const prompt = simplifyLevel === 1
+        ? 'The student did NOT understand AP Inter 1st Year ' + currentSubject + ' topic "' + topic + '" (' + lesson + '). Explain it in friendly Tanglish (Telugu + English) using a relatable REAL-LIFE ANALOGY so they visualize it easily. End with 1 simple example.'
+        : 'The student STILL did not understand "' + topic + '" (' + currentSubject + '). Explain it at an ABSOLUTE BEGINNER LEVEL (zero basics, like teaching a 10-year-old) in super simple Tanglish, breaking down every symbol and step.';
+
+      try {
+        const reply = await callGroq(prompt);
+        if (!reply) return;
+        const label = simplifyLevel === 1 ? 'LEVEL 1: REAL-LIFE ANALOGY' : 'LEVEL 2: ZERO-BASICS BEGINNER LEVEL';
+        const div = document.createElement('div');
+        div.className = 'output-card';
+        div.style.borderColor = '#f59e0b';
+        div.textContent = label + '\n\n' + reply;
+        extraBox.prepend(div);
+
+        const btn = document.getElementById('doubtBtn');
+        if (simplifyLevel === 1 && btn) {
+          btn.textContent = 'Inka Ardham Kaledhu (Inkaa Beginner Level Lo Cheppu)';
+          btn.style.background = '#ef4444';
+          btn.style.color = '#fff';
+        } else if (btn) {
+          btn.remove();
+        }
+      } catch (e) { alert('Error: ' + e.message); }
+      finally { loader.style.display = 'none'; }
+    }
+
+    async function coachMaths() {
+      const topic = document.getElementById('topicInput').value.trim();
+      const attempt = document.getElementById('studentAttempt').value.trim();
+      if (!attempt) return alert('Mawa mundhu question or nee steps paste cheyi!');
+      const loader = document.getElementById('loader');
+      const replyBox = document.getElementById('coachReply');
+      loader.style.display = 'block';
+      try {
+        const prompt = 'You are a supportive AP Inter 1st Year Maths Coach. Topic: "' + topic + '". Student input: "' + attempt + '". Guide the student in friendly Tanglish to solve even this difficult question step-by-step: break it into small logical steps, point out any mistake if they shared steps, give the exact formula to use at each step, and show the complete clean solution clearly.';
+        const reply = await callGroq(prompt);
+        if (reply) replyBox.textContent = reply;
+      } catch (e) { alert('Error: ' + e.message); }
+      finally { loader.style.display = 'none'; }
+    }
+
+    populateLessons();
+  </script>
+</body>
+</html>
+
+    
