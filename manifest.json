@@ -1,17 +1,15 @@
 {
-  "name": "GS Study AI",
-  "short_name": "GS Study",
-  "start_url": "/MPC-study-ai/study.html",
-  "scope": "/MPC-study-ai/",
+  "name": "Jarvis AI — AP 10th Class Tutor",
+  "short_name": "Jarvis AI",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#090b10",
-  "theme_color": "#ff2a2a",
+  "background_color": "#212121",
+  "theme_color": "#212121",
   "icons": [
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
